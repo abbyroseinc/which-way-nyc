@@ -293,6 +293,27 @@ G=J('region.json');n=G['NJ'];s0,r0,q0,c0=len(D['S']),len(D['R']),len(D['Q']),len
 D['S']=D['S']+n['S'];D['nv']+=[[0,1]]*len(n['S']);D['R']+=n['R'];D['Q']+=[[q[0]+r0,q[1],q[2],[i+s0 for i in q[3]]] for q in n['Q']]
 D['P']=D['P']+[[p[0]+q0,p[1],[[x[0]+c0]+x[1:] for x in p[2]]] for p in n['P']];D['cal']+=n['cal'];D['PG']=G['PG'];D['L2']=G['L2'];D['njt']=n['end']
 pen=[i for i,s in enumerate(D['S'][:s0]) if s['n']=='34 St-Penn Station'];ny=next(i for i,s in enumerate(D['S']) if s['c']==9105);sec2=[i for i,s in enumerate(D['S']) if s['c']==9999]
-D['T']=[list(t) for t in D['T']]+[[a,b,480,2] for i in pen for a,b in((i,ny),(ny,i))]+[[a,b,300,0] for a in sec2 for b in sec2 if a!=b]
+D['T']=[list(t) for t in D['T']]+[[a,b,480,4] for i in pen for a,b in((i,ny),(ny,i))]+[[a,b,300,0] for a in sec2 for b in sec2 if a!=b]
+# ---------- LIRR, Metro-North, PATH, ferries and AirTrains join too, with walking links to whatever is close
+G=J('rail.json');s0,r0,q0,c0=len(D['S']),len(D['R']),len(D['Q']),len(D['cal']);nsub=len(S)
+D['S']=D['S']+G['S'];D['nv']+=[[0,1]]*len(G['S']);D['R']+=G['R'];D['Q']+=[[q[0]+r0,q[1],q[2],[i+s0 for i in q[3]]] for q in G['Q']]
+D['P']+=[[p[0]+q0,p[1],[[x[0]+c0]+x[1:] for x in p[2]]]+p[3:] for p in G['P']];D['cal']+=G['cal']
+A=D['S'];reach={'F':750,'P':450};have={(t[0],t[1]) for t in D['T']}
+SAME={(610,610001):420,(279,210000+102):300,(279,250001):300,(210000+102,250001):240,(198,250002):180,(9107,230000):300,(9063,230007):360,(137953,250020):180}
+SAME={**SAME,**{(b,a):v for (a,b),v in SAME.items()}}
+for i in range(s0,len(A)):
+    for j in range(len(A)):
+        if i==j or j>=s0 and j<i or A[i]['i'][:2]==A[j]['i'][:2] and A[i]['b'] in 'FPJE' or (i,j) in have: continue
+        d=math.hypot((A[i]['la']-A[j]['la'])*111050,(A[i]['lo']-A[j]['lo'])*84390);k=SAME.get((A[i]['c'],A[j]['c']))
+        if A[i]['c']==A[j]['c'] : k=300
+        elif A[i]['c']==9105 and j in pen: k=420
+        if k is None:
+            if d>max(reach.get(A[i]['b'],330),reach.get(A[j]['b'],0)): continue
+            k=round(d*1.35/1.2)+90
+        # 2: go outside. 4: separate ticket, but the way there is indoors
+        pr={A[i]['c'],A[j]['c']};ins=(A[i]['c'],A[j]['c']) in SAME or A[i]['c']==A[j]['c'] or 9105 in pr and j in pen or 230005 in pr and pr&{624,328,628} or 230012 in pr and '34 St-Herald Sq' in(A[i]['n'],A[j]['n'])
+        D['T']+=[[i,j,k,4 if ins else 2],[j,i,k,4 if ins else 2]]
+D['GR']=[[*sorted({A[i]['c'] for i in pen}),9105],[610,610001]]
+print('network',len(A),'stations',len(D['P']),'patterns',len(D['T']),'links')
 json.dump(D,open(OUT,'w'),separators=(',',':'),ensure_ascii=False)
 import os,gzip;print('size',os.path.getsize(OUT),{k:len(json.dumps(v,separators=(',',':'))) for k,v in D.items() if not isinstance(v,(str,int))},'gz',len(gzip.compress(open(OUT,'rb').read())))

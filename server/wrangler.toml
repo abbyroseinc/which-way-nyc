@@ -1,0 +1,15 @@
+name = "which-way-live"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "STORE"
+id = "PASTE_THE_ID_FROM_STEP_3"
+
+# 60 requests a minute from one phone
+[[unsafe.bindings]]
+name = "LIMIT"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }

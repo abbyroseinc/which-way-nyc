@@ -1,3 +1,10 @@
 __pycache__/
 *.log
 .env*
+ios/*.xcodeproj
+ios/out/
+ios/App/Info.plist
+ios/Live/Info.plist
+server/.wrangler/
+server/node_modules/
+.dev.vars

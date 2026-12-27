@@ -10,20 +10,22 @@ N=f'{R}/njt/';rail={x['route_id']:x for x in rd(N+'routes.txt') if x['route_type
 NM={'PRINCETON JCT.':'Princeton Junction','NEW YORK PENN STATION':'New York Penn Station','SECAUCUS LOWER LEVEL':'Secaucus Junction','SECAUCUS UPPER LEVEL':'Secaucus Junction','30TH ST. PHL.':'Philadelphia 30th St','TRENTON TRANSIT CENTER':'Trenton','NEWARK PENN STATION':'Newark Penn Station'}
 def nice(n):
     n=n.strip()
+    if n.startswith('NEWARK AIRPORT'): return 'Newark Airport'
     return NM.get(n) or re.sub(r"\b([A-Z])([A-Z']+)",lambda m:m[1]+m[2].lower(),n).replace(' Station','')
 LN={'NEC':'Northeast Corridor','NJCL':'North Jersey Coast','NJCLL':'North Jersey Coast'}
 # step-free only where NJ Transit's own pages name the station as accessible or list its elevators
-OK={'Princeton Junction','Trenton','Hamilton','Edison','New Brunswick','Metropark','Newark Penn Station','Secaucus Junction','New York Penn Station','Linden','Elizabeth','North Elizabeth'}
+OK={'Princeton Junction','Trenton','Hamilton','Edison','New Brunswick','Metropark','Newark Penn Station','Secaucus Junction','New York Penn Station','Linden','Elizabeth','North Elizabeth','Newark Airport'}
 trips={t['trip_id']:t for t in rd(N+'trips.txt') if t['route_id'] in rail}
 st=collections.defaultdict(list)
 for x in rd(N+'stop_times.txt'):
     if x['trip_id'] in trips: st[x['trip_id']].append((int(x['stop_sequence']),x['stop_id'],sec(x['arrival_time']),sec(x['departure_time']),x['pickup_type'],x['drop_off_type']))
 stop={x['stop_id']:x for x in rd(N+'stops.txt')};used={s[1] for v in st.values() for s in v}
+KC=json.load(open(sys.path[0]+'/njt_codes.json'))
 S=[];ix={}
 for k in sorted(used,key=int):
     n=nice(stop[k]['stop_name']);ix[k]=len(S);c=9999 if n=='Secaucus Junction' else 9000+int(k) if int(k)<900 else 100000+int(k)
     if n.startswith('New York Penn'): c=9105
-    S.append(dict(i='~'+k,n=n,b='NJ',c=c,la=r5(stop[k]['stop_lat']),lo=r5(stop[k]['stop_lon']),N='',S='',t='',l='NJ Transit',r=[],a=int(n in OK),x=3*int(n in OK)))
+    S.append(dict(i='~'+k,k=KC.get(n,''),n=n,b='NJ',c=c,la=r5(stop[k]['stop_lat']),lo=r5(stop[k]['stop_lon']),N='',S='',t='',l='NJ Transit',r=[],a=int(n in OK),x=3*int(n in OK)))
 NYP=(40.750046,-73.992358);far=lambda k:math.hypot(float(stop[k]['stop_lat'])-NYP[0],float(stop[k]['stop_lon'])-NYP[1])
 seq={};pat=collections.defaultdict(lambda:collections.defaultdict(list));rs=sorted({t['route_id'] for t in trips.values()},key=int);sv=sorted({t['service_id'] for t in trips.values()},key=int)
 for t,v in st.items():
@@ -94,7 +96,7 @@ for b in ('m','b','q','bx','si','busco'):
         if q[2]<.08*tot[r,d]: continue
         o=[]
         for s in ids:
-            if s not in BS: BS[s]=len(BL);BL.append([ss[s]['stop_name'].title().replace(' Av/','Av & ').replace('/',' & ').replace('Av &',' Av &').replace('  ',' ').strip(),r5(ss[s]['stop_lat']),r5(ss[s]['stop_lon'])])
+            if s not in BS: BS[s]=len(BL);BL.append([ss[s]['stop_name'].title().replace(' Av/','Av & ').replace('/',' & ').replace('Av &',' Av &').replace('  ',' ').strip(),r5(ss[s]['stop_lat']),r5(ss[s]['stop_lon']),s])
             o.append(BS[s])
         off=q[0][0];BP.append([rt[r]['route_short_name'],q[0][1].title().replace('Select Bus ','').strip(),rt[r]['route_color'] or '1D59B3',o,[off[0]]+[y-x for x,y in zip(off,off[1:])],q[1]])
 json.dump(dict(S=BL,P=BP),open(O2,'w'),separators=(',',':'),ensure_ascii=False)
