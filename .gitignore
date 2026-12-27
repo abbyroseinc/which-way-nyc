@@ -8,3 +8,4 @@ ios/Live/Info.plist
 server/.wrangler/
 server/node_modules/
 .dev.vars
+ios/build.log
