@@ -14,7 +14,7 @@ get 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equi
 get -G 'https://data.ny.gov/resource/6yjv-fk7g.json' --data-urlencode "\$where=amenity_type='PUBLIC_RESTROOM'" --data-urlencode '$limit=5000' -o "$W/amen.json"
 get 'https://data.cityofnewyork.us/resource/i7jb-7jku.json?$limit=5000' -o "$W/wc.json"
 for f in osm streets lifts extras counties pg; do gunzip -c raw/$f.json.gz > "$W/$f.json"; done
-python3 build/region.py "$W" "$W/region.json" "$W/bus.json"
+python3 build/region.py "$W" "$W/region.json" "$W/bus.json" "$W/w"
 python3 build/build.py "$W" "$W/data.json"
 # refuse a broken or half-empty build and keep the last good files
 python3 - "$W" <<'PY'
@@ -22,4 +22,4 @@ import json,sys
 d=json.load(open(sys.argv[1]+'/data.json'));b=json.load(open(sys.argv[1]+'/bus.json'))
 assert len(d['S'])>620 and len(d['P'])>4000 and len(d['E'])>1900 and len(d['L'])>600 and len(b['S'])>11000 and len(b['P'])>550,'build looks incomplete'
 PY
-mv "$W/data.json" app/data.json; mv "$W/bus.json" app/bus.json
+mv "$W/data.json" app/data.json; mv "$W/bus.json" app/bus.json; rm -rf app/njt; mv "$W/w" app/njt

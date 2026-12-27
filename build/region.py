@@ -99,3 +99,20 @@ for b in ('m','b','q','bx','si','busco'):
         off=q[0][0];BP.append([rt[r]['route_short_name'],q[0][1].title().replace('Select Bus ','').strip(),rt[r]['route_color'] or '1D59B3',o,[off[0]]+[y-x for x,y in zip(off,off[1:])],q[1]])
 json.dump(dict(S=BL,P=BP),open(O2,'w'),separators=(',',':'),ensure_ascii=False)
 print('bus stops',len(BL),'patterns',len(BP),'routes',len({p[0] for p in BP}),os.path.getsize(O2))
+# ---------- small files for the phone widget: direct trains between New York Penn and each station, next 10 days
+if len(sys.argv)>4:
+    ny=ix['105'];W=collections.defaultdict(dict);os.makedirs(sys.argv[4],exist_ok=True)
+    for off in range(-1,10):
+        k=(today+datetime.timedelta(off)).strftime('%Y%m%d')
+        for t,v in st.items():
+            if k not in dates[trips[t]['service_id']]: continue
+            p=next((n for n,x in enumerate(v) if ix[x[1]]==ny),None)
+            if p is None: continue
+            for n,x in enumerate(v):
+                if n==p: continue
+                a,b=(p,n) if p<n else (n,p);W[S[ix[x[1]]]['n']].setdefault(k,{'out':[],'in':[]})['out' if a==p else 'in'].append([v[a][3]//60,v[b][2]//60,b-a])
+    names=[]
+    for n,d in sorted(W.items()):
+        for o in d.values(): o['out'].sort();o['in'].sort()
+        g=re.sub('[^a-z0-9]+','-',n.lower()).strip('-');names.append(n);json.dump(dict(v=1,name=n,days=d),open(f'{sys.argv[4]}/{g}.json','w'),separators=(',',':'))
+    print('widget files',len(names),names)
