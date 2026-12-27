@@ -543,7 +543,7 @@ function follow(on){if(on==following)return;following=on;const h=window.webkit?.
   if(on&&navigator.geolocation?.watchPosition)webW=navigator.geolocation.watchPosition(p=>window.whereNow(p.coords.latitude,p.coords.longitude),()=>{},{enableHighAccuracy:true});else if(webW!=null){navigator.geolocation.clearWatch(webW);webW=null}}
 window.whereNow=(a,b)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return;pos=[a,b];posT=now();if(view=='ride'&&ride&&ride.ph=='walk')walkPaint()};
 function walkView(l,bar,phase,end){const n=esc(X.S[l.st[0]].n);
-  main.innerHTML=`<section class="sign"><p>First, walk to</p><div class="big">${n}</div><p id="wd"></p></section>${bar}<div id="wb"></div><button class="primary stick" id="next">I'm at the entrance</button><div id="wl"></div><button id="end" class="ghost" style="width:100%;margin-top:10px">End trip</button>`;
+  main.innerHTML=`<section class="sign"><p>First, walk to</p><div class="big">${n}</div><p id="wd"></p></section>${bar}<div id="wb" style="min-height:62vh"></div><button class="primary stick" id="next">I'm at the entrance</button><div id="wl"></div><button id="end" class="ghost" style="width:100%;margin-top:10px">End trip</button>`;
   $('#next').onclick=()=>{follow(false);phase('in')};$('#end').onclick=()=>{follow(false);end()};
   const go=()=>{if(view!='ride'||!ride||ride.ph!='walk')return;if(gap(pos,(ride.dr||door(l)).p)<45){say('You are at the station.');phase('in');return}follow(true);walkPaint()};
   walkPaint();if(fresh()&&now()-posT<20)go();else locate(go,()=>{if($('#wb'))walkPaint(true)})}
