@@ -9,6 +9,10 @@ const now=()=>Date.now()/1000;
 const clock=t=>new Date(t*1000).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
 const mins=t=>{const m=Math.floor((t-now())/60);return m<1?'now':m<60?m+' min':clock(t)};
 const FR=self!==top,IOS=!!window.webkit?.messageHandlers?.trip;
+if(IOS){document.documentElement.classList.add('ios');const ph=o=>{try{window.webkit.messageHandlers.phone?.postMessage(o).catch(()=>{})}catch{}};
+  document.addEventListener('click',e=>{if(e.target.closest('button,a,summary,label,select'))ph({do:'tick'})},true);for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+  // swipe from the left edge: same as the back button on screen
+  window.goBack=()=>{const b=document.querySelector('main #back,main #clr,main .rb[aria-label="Back"],main #bb');if(b)b.click()}}
 let X,view='',opts=[],pickd=-1,ride=store.get('ride',null),alerts=store.get('alerts',{at:0,list:[]}),pos=null,blocked=false,tried=false,wake=null,when=null,tm='at',board=store.get('board',null),lastBeep='',posT=0;
 let saved=store.get('saved',[]),home=store.get('home',null),voice=store.get('voice',true),calm=store.get('calm',false),dry=store.get('dry',true),strips=store.get('trips',[]),taps=store.get('taps',[]);
 let trip=store.get('trip',{}),sf=store.get('sf',false),fac=store.get('fac','el'),fam='c';NY.out=store.get('out',NY.out);
@@ -211,7 +215,7 @@ const alertBox=a=>`<details><summary>${ic('al')}${a.length} service alert${a.len
 // one tappable line per step
 const srow=(icon,cls,t,sub,body)=>`<details><summary><span class="sic ${cls}">${icon}</span><span class="tx">${t}<small>${sub}</small></span></summary><div style="padding-bottom:14px">${body}</div></details>`;
 const state=(i,D,rt)=>{if(NY.nj(i))return X.S[i].a?['el','','Accessible, per '+opS(i).n]:['st','',X.S[i].b=='P'?'Stairs only':'Step-free access not confirmed'];const f=NY.feat(i,D,rt),e=f.es[0]?', escalator too':'';return f.el==1?['el','ok','Elevator working'+e]:f.el==-1?['el','bad','Elevator out of service'+e]:f.es[0]?['es','ok','Escalator, and some stairs']:['st','','Stairs only']};
-function tripView(j){const o=$('#out'),L=j.legs,z=last(L),e=last(z.st),a=activeAlerts(L.map(l=>l.r));let h=walkRow(L[0]);if(L[0].walk)h+=srow(ic('wk'),'',`Walk to ${esc(X.S[L[0].st[0]].n)}`,`${Math.round(L[0].walk[1]/60)} min${L[0].walk[2]==4?', indoors':wet(j.dep)?', bring rain cover':''}`,`<a class="lnk" href="${appl([X.S[L[0].walk[0]].la,X.S[L[0].walk[0]].lo],[X.S[L[0].st[0]].la,X.S[L[0].st[0]].lo])}" target="_blank" rel="noopener noreferrer">${ic('wk')}Walking directions</a>`);
+function tripView(j){const o=$('#out'),L=j.legs,z=last(L),e=last(z.st),a=activeAlerts(L.map(l=>l.r));let h=walkRow(L[0]);if(L[0].stop)h+=srow(ic('ch'),'','Baby stop first',esc(L[0].stop.n||L[0].stop.p?.n||'Before your train'),stopHtml(L[0].stop));if(L[0].walk)h+=srow(ic('wk'),'',`Walk to ${esc(X.S[L[0].st[0]].n)}`,`${Math.round(L[0].walk[1]/60)} min${L[0].walk[2]==4?', indoors':wet(j.dep)?', bring rain cover':''}`,`<a class="lnk" href="${appl([X.S[L[0].walk[0]].la,X.S[L[0].walk[0]].lo],[X.S[L[0].st[0]].la,X.S[L[0].st[0]].lo])}" target="_blank" rel="noopener noreferrer">${ic('wk')}Walking directions</a>`);
   L.forEach((l,n)=>{const i=l.st[0],lab=towards(i,l.D,l.h),rs=same(l),T=trains(l,Math.max(now()-20,n?l.d[0]-240:(when?l.d[0]-60:0)),3),st=l.st.length-1;if(!rs.includes(l.r))rs.unshift(l.r);
     if(street(l,n)){const v=sf?state(i,l.D,l.r):['pn','','Right entrance for this side'];h+=srow(ic(v[0]),v[1],n?head(l,n):best(l),v[2],enterHtml(l))}
     else{const v=sf?state(last(L[n-1].st),L[n-1].D,L[n-1].r):['wk','','Stay inside, follow the signs'];h+=srow(ic(v[0]),v[1],head(l,n),v[2],sf?changeLifts(L[n-1],l):`<p>Stay inside. Follow signs for the ${esc(X.R[l.r][1])}, ${esc(lab)}.</p>`)}
